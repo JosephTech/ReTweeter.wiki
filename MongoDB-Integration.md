@@ -5,6 +5,7 @@ I was looking for a practical project to help me learn MongoDB. I realised that 
 * [Tweepy](http://www.tweepy.org/)
 * [PyMongo](https://api.mongodb.com/python/current/)
 * [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+* [MongoDB Compass](https://www.mongodb.com/products/compass)
 
 # Approach
 ## Creating a MongoDB Database
