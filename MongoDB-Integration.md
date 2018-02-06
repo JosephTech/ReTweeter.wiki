@@ -10,4 +10,10 @@ I discovered [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) - database as 
 ## Importing Tweet Data into MongoDB
 I did not want the availability of the database to compromise the functionality of my TwitterBot, so opted for a batch solution. For each status that is retweeted, I write the Tweet JSON out to a text file. The files are imported and rolled each night. This decouples the TwitterBot functionality from the database availability.
 
+### Python Script Modifications
+* After each retweet, call new `saveTweetJsonToFile` function. This is wrapped in a try..catch block.
+* saveTweetJsonToFile:
+* Get latest daily file name (this is created if it does not exist)
+* The Tweepy API I am using exposes a status object which represents all the data relating to a given Tweet. It is not JSON serializable, but it does have a `_json` property which can be extracted using the Python `json.dumps` function.
+
 
