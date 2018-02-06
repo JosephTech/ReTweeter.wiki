@@ -51,6 +51,18 @@ def addDatabaseId(tweet_json):
 I now have a text file for each day, containing all the data relating to statuses retweeted by my TwitterBot. The next step is to import this data into my MongoDB. For this, I used the [pymongo](https://api.mongodb.com/python/current/) Python/MongoDB library.
 
 * All batch processes should be re-runnable. My `loadTweets.py` script calculates yesterday's start and end time, and deletes any data which may already exist between those times. This allows me to re-run the script safely if there are any problems.
+```
+    yesterday = datetime.now() + timedelta(days=-1)
+    year = yesterday.year
+    month = yesterday.month
+    day = yesterday.day
+
+    start_date = datetime(year, month, day, 0, 0, 0)
+    end_date = datetime(year, month, day, 23, 59, 59)
+
+    #clear down tweets for the day being loaded - ie re-runnable
+    deleted = tweet_database[collection].delete_many({"created_at": {"$gte": start_date, "$lte": end_date}})
+```
 * I then open the json file, and extract the data into an array
 * I iterate the array and use the pymongo `insert_one` method to insert the json into MongoDB for each array element.
 * I was planning to do some analysis on my Twitter data by date and time. Unfortunately, the Date/Time fields in the json are converted to string when they are imported. I did not want to have to perform type conversions on these every time I ran a query in MongoDB. To solve this, after inserting my tweet data, I run an update function which finds any `created_at` fields in the collection which have string value, and converts them to datetime.
