@@ -21,11 +21,11 @@ I did not want the availability of the database to compromise the functionality 
 * After each retweet, I call a new `saveTweetJsonToFile` function. This is wrapped in a try..catch block.
 * I get latest daily file name, based on today's date. This is created if it does not already exist.
 ```python
-fileName = os.path.join(sys.path[0],'export','tweet_data_{0}.json'.format(getDailyFileName()))
+    fileName = os.path.join(sys.path[0],'export','tweet_data_{0}.json'.format(getDailyFileName()))
 
-def getDailyFileName():
-    ## dd/mm/yyyy format
-    return time.strftime("%Y%m%d")
+    def getDailyFileName():
+        ## dd/mm/yyyy format
+        return time.strftime("%Y%m%d")
 ```
 * The Twitter API I am using (Tweepy) exposes a status object which represents all the data relating to a given Tweet. It is not [JSON serializable](https://stackoverflow.com/questions/27900451/convert-tweepy-status-object-into-json), but it does have a `_json` property which can be extracted using the Python `json.dumps` function.
 ```python
@@ -67,7 +67,7 @@ I now have a text file for each day, containing all the data relating to statuse
 * I iterate the array and use the pymongo `insert_one` method to insert the json into MongoDB for each array element.
 * I was planning to do some analysis on my Twitter data by date and time. Unfortunately, the Date/Time fields in the json are converted to string when they are imported. I did not want to have to perform type conversions on these every time I ran a query in MongoDB. To solve this, after inserting my tweet data, I run an update function which finds any `created_at` fields in the collection which have string value, and converts them to datetime.
 ```python
-#update string dates to datetime
+    #update string dates to datetime
     print('converting strings to dates...')
     for doc in tweet_database[collection].find({"created_at": {"$type": 2}}):
         tweet_database[collection].update_one(
