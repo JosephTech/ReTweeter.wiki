@@ -6,6 +6,7 @@ I was looking for a practical project to help me learn MongoDB. I realised that 
 * [PyMongo](https://api.mongodb.com/python/current/)
 * [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
 * [MongoDB Compass](https://www.mongodb.com/products/compass)
+* [Python json](https://docs.python.org/2/library/json.html)
 
 # Approach
 ## Creating a MongoDB Database
@@ -19,8 +20,25 @@ I did not want the availability of the database to compromise the functionality 
 ### Python Script Modifications and Issues
 * After each retweet, I call a new `saveTweetJsonToFile` function. This is wrapped in a try..catch block.
 * I get latest daily file name, based on today's date. This is created if it does not already exist.
-* The Tweepy API I am using exposes a status object which represents all the data relating to a given Tweet. It is not [JSON serializable](https://stackoverflow.com/questions/27900451/convert-tweepy-status-object-into-json), but it does have a `_json` property which can be extracted using the Python `json.dumps` function.
+```
+fileName = os.path.join(sys.path[0],'export','tweet_data_{0}.json'.format(getDailyFileName()))
+
+def getDailyFileName():
+    ## dd/mm/yyyy format
+    return time.strftime("%Y%m%d")
+```
+* The Twitter API I am using (Tweepy) exposes a status object which represents all the data relating to a given Tweet. It is not [JSON serializable](https://stackoverflow.com/questions/27900451/convert-tweepy-status-object-into-json), but it does have a `_json` property which can be extracted using the Python `json.dumps` function.
+```
+json_str = json.dumps(tweet._json)
+```
 * MongoDB assigns an arbitrary _id value based on [ObjectId](https://docs.mongodb.com/manual/core/document/) to each record entered if it does not already contain an `_id` field. I wanted to override this default behaviour and use the Twitter Status ID as the _id value for each document inserted, as this is guaranteed to be unique, and also ties back to the Twitter status database. I solved this by creating an `addDatabaseId` method. This takes the json for one tweet, fetches the Twitter Status ID (stored in `id_str`) and assigns it to a new `_id` field. (Note - I use the string representation of the status id: `id_str` rather than the numeric one: `id` - these status id's are very large, and Twitter API documentation recommends using the string version to ensure safe handling)
+```
+def addDatabaseId(tweet_json):
+    j = json.loads(tweet_json)
+    db_id = j['id_str']
+    j['_id'] = db_id
+    return json.dumps(j)
+```
 * The end result is a daily file containing the full json for each tweet status that has been retweeted by my TwitterBot that day. eg:
 
 ```
