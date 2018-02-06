@@ -12,8 +12,9 @@ I did not want the availability of the database to compromise the functionality 
 
 ### Python Script Modifications
 * After each retweet, call new `saveTweetJsonToFile` function. This is wrapped in a try..catch block.
-* saveTweetJsonToFile:
 * Get latest daily file name (this is created if it does not exist)
-* The Tweepy API I am using exposes a status object which represents all the data relating to a given Tweet. It is not JSON serializable, but it does have a `_json` property which can be extracted using the Python `json.dumps` function.
+* The Tweepy API I am using exposes a status object which represents all the data relating to a given Tweet. It is not [JSON serializable](https://stackoverflow.com/questions/27900451/convert-tweepy-status-object-into-json), but it does have a `_json` property which can be extracted using the Python `json.dumps` function.
+* MongoDB assigns an arbitrary _id value based on [ObjectId](https://docs.mongodb.com/manual/core/document/) to each record entered. I wanted to override this default behaviour and use the Twitter Status ID as the _id value for each document inserted. I solved this by creating an `addDatabaseId` method. This takes the json for one tweet, fetches the Twitter Status ID (stored in `id_str`) and assigns it to the `_id` field.
+
 
 
